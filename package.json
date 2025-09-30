@@ -2,27 +2,19 @@
   "name": "my-yjb",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "build": "rsbuild build",
-    "check": "biome check --write",
-    "dev": "rsbuild dev --open",
-    "format": "biome format --write",
-    "preview": "rsbuild preview"
+    "dev:react-web": "npm run dev --workspace=@my-yjb/react-web",
+    "build:react-web": "npm run build --workspace=@my-yjb/react-web"
   },
   "dependencies": {
-    "@types/blueimp-md5": "^2.18.2",
-    "blueimp-md5": "^2.19.0",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "blueimp-md5": "^2.19.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.2.3",
-    "@rsbuild/core": "^1.5.6",
-    "@rsbuild/plugin-react": "^1.4.0",
-    "@tailwindcss/postcss": "^4.1.13",
-    "@types/react": "^19.1.13",
-    "@types/react-dom": "^19.1.9",
+    "@biomejs/biome": "2.2.4",
+    "@types/blueimp-md5": "^2.18.2",
     "tailwindcss": "^4.1.13",
     "typescript": "^5.9.2"
   }
