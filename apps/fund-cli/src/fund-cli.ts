@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import type { ConfigFile } from '@my-yjb/shared';
-import chalk from 'chalk';
+import chalk, { type ChalkInstance } from 'chalk';
 import inquirer from 'inquirer';
 import ora from 'ora';
 import { createCliFundClient } from './client.js';
@@ -33,9 +33,12 @@ export class FundCli {
   private async loadConfig(): Promise<ConfigFile> {
     try {
       const data = await fs.readFile(this.configPath, 'utf-8');
-      console.log('||data', data, this.configPath);
       return JSON.parse(data);
     } catch (error) {
+      // 如果文件不存在，返回空配置
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return {};
+      }
       throw new Error(
         `读取配置文件失败: ${error instanceof Error ? error.message : '未知错误'}`,
       );
@@ -74,6 +77,16 @@ export class FundCli {
           message: '请输入授权token:',
           validate: (input) => input.trim() !== '' || 'token不能为空',
         },
+        {
+          type: 'list',
+          name: 'colorMode',
+          message: '请选择颜色模式:',
+          choices: [
+            { name: '红涨绿跌（传统模式）', value: 'redUp' },
+            { name: '绿涨红跌（国际模式）', value: 'greenUp' },
+          ],
+          default: 'greenUp',
+        },
       ])) as Required<ConfigFile>;
 
       const newConfig = { ...config, ...answers };
@@ -91,6 +104,18 @@ export class FundCli {
       accountId: config.accountId,
       token: config.token,
     };
+  }
+
+  private getColorByValue(
+    value: number,
+    colorMode?: 'redUp' | 'greenUp',
+  ): ChalkInstance {
+    const mode = colorMode || 'greenUp';
+    if (mode === 'redUp') {
+      return value >= 0 ? chalk.red : chalk.green;
+    } else {
+      return value >= 0 ? chalk.green : chalk.red;
+    }
   }
 
   async showFundList(): Promise<void> {
@@ -124,17 +149,11 @@ export class FundCli {
           accountData?.today_income ||
           funds.reduce((sum, fund) => sum + fund.todayIncome, 0);
 
-        // 计算正收益和负收益基金数量
-        const positiveFunds = funds.filter(
-          (fund) => fund.todayIncome > 0,
-        ).length;
-        const negativeFunds = funds.filter(
-          (fund) => fund.todayIncome < 0,
-        ).length;
-        const zeroFunds = funds.filter((fund) => fund.todayIncome === 0).length;
+        const appConfig = await this.loadConfig();
+        const colorMode = appConfig.colorMode || 'greenUp';
 
         funds.forEach((fund, index) => {
-          const incomeColor = fund.todayIncome >= 0 ? chalk.green : chalk.red;
+          const incomeColor = this.getColorByValue(fund.todayIncome, colorMode);
           const sign = fund.todayIncome >= 0 ? '+' : '';
 
           console.log(`${index + 1}. ${chalk.bold(fund.name)} (${fund.code})`);
@@ -145,7 +164,7 @@ export class FundCli {
         });
 
         // 今日总收益汇总
-        const totalColor = todayTotalIncome >= 0 ? chalk.green : chalk.red;
+        const totalColor = this.getColorByValue(todayTotalIncome, colorMode);
         const totalSign = todayTotalIncome >= 0 ? '+' : '';
 
         console.log(chalk.blue.bold('─'.repeat(40)));
@@ -205,6 +224,9 @@ export class FundCli {
         );
         console.log(
           `Token: ${currentConfig.token ? chalk.green('已配置') : chalk.red('未配置')}`,
+        );
+        console.log(
+          `颜色模式: ${currentConfig.colorMode === 'redUp' ? chalk.red('红涨绿跌') : chalk.green('绿涨红跌')}`,
         );
         console.log();
         return;
@@ -271,6 +293,16 @@ export class FundCli {
               return true;
             },
           },
+          {
+            type: 'list',
+            name: 'colorMode',
+            message: '请选择颜色模式:',
+            choices: [
+              { name: '红涨绿跌（传统模式）', value: 'redUp' },
+              { name: '绿涨红跌（国际模式）', value: 'greenUp' },
+            ],
+            default: currentConfig.colorMode || 'greenUp',
+          },
         ]);
 
         // 合并配置，只更新非空值
@@ -280,6 +312,7 @@ export class FundCli {
         if (answers.token?.trim()) {
           newConfig.token = answers.token.trim();
         }
+        newConfig.colorMode = answers.colorMode;
       }
 
       await this.saveConfig(newConfig);
