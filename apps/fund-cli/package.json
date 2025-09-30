@@ -1,0 +1,26 @@
+{
+  "name": "@my-yjb/fund-cli",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "fund": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "bun ./dist/cli.js",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@my-yjb/shared": "^1.0.0",
+    "commander": "^12.0.0",
+    "chalk": "^5.3.0",
+    "ora": "^8.0.1",
+    "inquirer": "^9.2.12"
+  },
+  "devDependencies": {
+    "@types/inquirer": "^9.0.7",
+    "@types/node": "^20.11.0",
+    "typescript": "^5.9.2"
+  }
+}

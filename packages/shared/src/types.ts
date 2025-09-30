@@ -1,17 +1,15 @@
-import { API_ENDPOINTS } from './config';
-import request from './request';
-
-interface FundHoldParams {
+// 基金相关的类型定义
+export interface FundHoldParams {
   account_id: string;
 }
 
-interface FundHoldResponse {
+export interface FundHoldResponse {
   code: number;
   message: string;
   data: FundItem[];
 }
 
-interface FundItem {
+export interface FundItem {
   id: number;
   account_id: number;
   fund_id: number;
@@ -39,7 +37,7 @@ interface FundItem {
   nearly_three_year_rate: number;
 }
 
-interface NvInfo {
+export interface NvInfo {
   code: string;
   dwjz: string;
   rzzl: string;
@@ -57,20 +55,21 @@ interface NvInfo {
   time?: string;
 }
 
-interface AccountCollectResponse {
+export interface AccountCollectResponse {
   code: number;
   message: string;
   data: AccountCollectData;
 }
 
-interface AccountCollectData {
+export interface AccountCollectData {
   total_assets: number;
   total_earn: number;
   total_hold: number;
+  today_income: number;
   accounts: AccountInfo[];
 }
 
-interface AccountInfo {
+export interface AccountInfo {
   account_id: string;
   account_name: string;
   assets: number;
@@ -78,41 +77,22 @@ interface AccountInfo {
   hold_count: number;
 }
 
-export const fetchFundHold = async () => {
-  try {
-    const response = await request.get<FundHoldResponse['data']>(
-      API_ENDPOINTS.FUND.HOLD,
-      {},
-    );
+// CLI 专用的简化类型
+export interface SimpleFundInfo {
+  name: string;
+  todayIncome: number;
+  code: string;
+}
 
-    return response;
-  } catch (error) {
-    console.error('Failed to fetch fund hold data:', error);
-    throw error;
-  }
-};
+// 配置类型
+export interface ApiConfig {
+  accountId: string;
+  token: string;
+  baseUrl?: string;
+}
 
-// 多账户信息接口
-export const fetchAccountCollect = async () => {
-  try {
-    const response = await request.get<AccountCollectResponse['data']>(
-      API_ENDPOINTS.ACCOUNT.COLLECT,
-      {},
-    );
-
-    return response;
-  } catch (error) {
-    console.error('Failed to fetch account collect data:', error);
-    throw error;
-  }
-};
-
-// 导出类型定义供其他模块使用
-export type { 
-  FundHoldParams, 
-  FundHoldResponse, 
-  FundItem,
-  AccountCollectResponse,
-  AccountCollectData,
-  AccountInfo
-};
+export interface ConfigFile {
+  accountId?: string;
+  token?: string;
+  colorMode?: 'redUp' | 'greenUp'; // redUp: 红涨绿跌, greenUp: 绿涨红跌
+}

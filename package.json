@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
-    "dev:react-web": "npm run dev --workspace=@my-yjb/react-web",
-    "build:react-web": "npm run build --workspace=@my-yjb/react-web"
+    "dev:web": "bun --filter=@my-yjb/react-web dev",
+    "build:web": "bun --filter=@my-yjb/react-web build",
+    "build:cli": "bun run --filter=@my-yjb/fund-cli build && fund"
   },
   "dependencies": {
     "blueimp-md5": "^2.19.0"

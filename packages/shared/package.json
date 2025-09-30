@@ -1,0 +1,19 @@
+{
+  "name": "@my-yjb/shared",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "blueimp-md5": "^2.19.0"
+  },
+  "devDependencies": {
+    "@types/blueimp-md5": "^2.18.2",
+    "typescript": "^5.9.2"
+  }
+}
