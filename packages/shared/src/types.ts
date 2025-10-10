@@ -1,8 +1,4 @@
 // 基金相关的类型定义
-export interface FundHoldParams {
-  account_id: string;
-}
-
 export interface FundHoldResponse {
   code: number;
   message: string;
@@ -62,11 +58,8 @@ export interface AccountCollectResponse {
 }
 
 export interface AccountCollectData {
-  total_assets: number;
-  total_earn: number;
-  total_hold: number;
   today_income: number;
-  accounts: AccountInfo[];
+  account_data: AccountInfo[];
 }
 
 export interface AccountInfo {
@@ -86,13 +79,11 @@ export interface SimpleFundInfo {
 
 // 配置类型
 export interface ApiConfig {
-  accountId: string;
   token: string;
   baseUrl?: string;
 }
 
 export interface ConfigFile {
-  accountId?: string;
   token?: string;
   colorMode?: 'redUp' | 'greenUp'; // redUp: 红涨绿跌, greenUp: 绿涨红跌
 }

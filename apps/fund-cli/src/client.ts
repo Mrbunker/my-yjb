@@ -45,14 +45,6 @@ export class CliFundClient {
     return makeRequest(url, requestConfig, this.timeout);
   }
 
-  async getFundHold() {
-    const response = await this.request<FundHoldResponse>(
-      'GET',
-      API_ENDPOINTS.FUND.HOLD,
-    );
-    return response.data;
-  }
-
   async getAccountCollect() {
     const response = await this.request<AccountCollectData>(
       'GET',
@@ -61,8 +53,17 @@ export class CliFundClient {
     return response.data;
   }
 
+  async getFundHold() {
+    const response = await this.request<FundHoldResponse>(
+      'GET',
+      API_ENDPOINTS.FUND.HOLD,
+    );
+    return response.data;
+  }
+
   async getSimpleFundInfo(): Promise<SimpleFundInfo[]> {
     const data = await this.getFundHold();
+
     if (!data || !Array.isArray(data)) {
       return [];
     }

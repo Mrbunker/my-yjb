@@ -5,8 +5,7 @@ import request from './client.js';
 export const fetchFundHold = async () => {
   try {
     const response = await request.get<FundHoldResponse['data']>(
-      API_ENDPOINTS.FUND.HOLD,
-      {},
+      `${API_ENDPOINTS.FUND.HOLD}`,
     );
 
     return response;
@@ -21,7 +20,6 @@ export const fetchAccountCollect = async () => {
   try {
     const response = await request.get<AccountCollectResponse['data']>(
       API_ENDPOINTS.ACCOUNT.COLLECT,
-      {},
     );
 
     return response;

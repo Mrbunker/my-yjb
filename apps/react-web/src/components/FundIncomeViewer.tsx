@@ -1,25 +1,22 @@
+import type { FundItem } from '@my-yjb/shared';
 import { useState } from 'react';
-import { type FundItem, fetchFundHold } from '../api/fund';
+import { fetchFundHold } from '../api/fund';
 
 const FundIncomeViewer: React.FC = () => {
   const [authorization, setAuthorization] = useState(
     localStorage.getItem('authorization') || '',
-  );
-  const [accountId, setAccountId] = useState(
-    localStorage.getItem('accountId') || '',
   );
   const [fundData, setFundData] = useState<FundItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFetchData = async () => {
-    if (!authorization || !accountId) {
-      setError('请输入Authorization和账户ID');
+    if (!authorization) {
+      setError('请输入Authorization');
       return;
     }
 
     localStorage.setItem('authorization', authorization);
-    localStorage.setItem('accountId', accountId);
 
     setLoading(true);
     setError(null);
@@ -47,9 +44,7 @@ const FundIncomeViewer: React.FC = () => {
 
   const handleClearCredentials = () => {
     localStorage.removeItem('authorization');
-    localStorage.removeItem('accountId');
     setAuthorization('');
-    setAccountId('');
     setFundData([]);
   };
 
@@ -85,44 +80,26 @@ const FundIncomeViewer: React.FC = () => {
           基金收益查看器
         </h1>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <div>
-            <label
-              htmlFor="authorization"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
-              Authorization
-            </label>
-            <input
-              type="text"
-              value={authorization}
-              onChange={(e) => setAuthorization(e.target.value)}
-              placeholder="请输入Authorization"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="accountId"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
-              账户ID
-            </label>
-            <input
-              type="text"
-              value={accountId}
-              onChange={(e) => setAccountId(e.target.value)}
-              placeholder="请输入账户ID"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+        <div className="mb-6">
+          <label
+            htmlFor="authorization"
+            className="block text-sm font-medium text-gray-700 mb-2"
+          >
+            Authorization
+          </label>
+          <input
+            type="text"
+            value={authorization}
+            onChange={(e) => setAuthorization(e.target.value)}
+            placeholder="请输入Authorization"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
 
         <button
           type="button"
           onClick={handleFetchData}
-          disabled={loading || !authorization || !accountId}
+          disabled={loading || !authorization}
           className="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
         >
           {loading ? '加载中...' : '获取基金数据'}
@@ -199,7 +176,7 @@ const FundIncomeViewer: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {formatNumber(
                         parseFloat(
-                          fund.nv_info?.zsgz || fund.last_net.toString(),
+                          fund.nv_info?.zsgz || fund.nv_info?.dwjz || '0',
                         ),
                       )}
                     </td>
@@ -207,29 +184,6 @@ const FundIncomeViewer: React.FC = () => {
                 ))}
               </tbody>
             </table>
-          </div>
-
-          <div className="mt-4 pt-4 border-t border-gray-200">
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <span className="text-gray-600">总持仓收益：</span>
-                <span
-                  className={`font-bold ${getIncomeColor(fundData.reduce((sum, fund) => sum + fund.hold_earn, 0))}`}
-                >
-                  {formatCurrency(
-                    fundData.reduce((sum, fund) => sum + fund.hold_earn, 0),
-                  )}
-                </span>
-              </div>
-              <div>
-                <span className="text-gray-600">总持仓金额：</span>
-                <span className="font-bold">
-                  {formatCurrency(
-                    fundData.reduce((sum, fund) => sum + fund.money, 0),
-                  )}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       )}

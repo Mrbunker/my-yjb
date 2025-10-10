@@ -8,11 +8,11 @@ import ora from 'ora';
 import { createCliFundClient } from './client.js';
 
 export interface ConfigOptions {
-  id?: string;
   token?: string;
   show?: boolean;
   reset?: boolean;
 }
+
 const mkConfigDir = async (dirPath: string) => {
   try {
     await fs.mkdir(dirPath, { recursive: true });
@@ -57,20 +57,14 @@ export class FundCli {
     }
   }
 
-  private async ensureConfig(): Promise<{ accountId: string; token: string }> {
+  private async ensureConfig(): Promise<{ token: string }> {
     const config = await this.loadConfig();
 
-    if (!config.accountId || !config.token) {
-      console.log(chalk.yellow('🎯 首次使用，需要配置账户信息'));
+    if (!config.token) {
+      console.log(chalk.yellow('🎯 首次使用，需要配置授权信息'));
       console.log();
 
       const answers = (await inquirer.prompt([
-        {
-          type: 'input',
-          name: 'accountId',
-          message: '请输入账户ID:',
-          validate: (input) => input.trim() !== '' || '账户ID不能为空',
-        },
         {
           type: 'input',
           name: 'token',
@@ -95,13 +89,11 @@ export class FundCli {
       console.log();
 
       return {
-        accountId: newConfig.accountId,
         token: newConfig.token,
       };
     }
 
     return {
-      accountId: config.accountId,
       token: config.token,
     };
   }
@@ -126,19 +118,16 @@ export class FundCli {
 
       try {
         const client = createCliFundClient({
-          accountId: config.accountId,
           token: config.token,
         });
 
-        const [funds, accountData] = await Promise.all([
-          client.getSimpleFundInfo(),
-          client.getAccountCollect(),
-        ]);
+        const accountData = await client.getAccountCollect();
+        const funds = await client.getSimpleFundInfo();
+
         spinner.stop();
 
         if (funds.length === 0) {
           console.log(chalk.yellow('📭 暂无基金数据'));
-          console.log(chalk.blue('💡 提示：请确认账户已购买基金'));
           return;
         }
 
@@ -173,27 +162,12 @@ export class FundCli {
             `📈 今日总收益: ${totalColor(totalSign + todayTotalIncome.toFixed(2))} 元`,
           ),
         );
-
-        // 显示账户总体信息（如果有）
-        if (accountData && accountData.total_assets !== undefined) {
-          console.log();
-          console.log(chalk.blue.bold('📋 账户概览'));
-          console.log(
-            `总资产: ${chalk.cyan(accountData.total_assets.toFixed(2))} 元`,
-          );
-          console.log(
-            `累计收益: ${chalk.cyan(accountData.total_earn.toFixed(2))} 元`,
-          );
-          console.log(`持有基金数: ${chalk.cyan(accountData.total_hold)} 只`);
-        }
       } catch (error) {
         spinner.stop();
 
         if (error instanceof Error) {
           if (error.message.includes('401') || error.message.includes('403')) {
-            console.error(
-              chalk.red('❌ 认证失败，请检查账户ID和token是否正确'),
-            );
+            console.error(chalk.red('❌ 认证失败，请检查 token 是否正确'));
             console.log(chalk.blue('💡 使用 fund config --reset 重新配置'));
           } else if (error.message.includes('timeout')) {
             console.error(chalk.red('❌ 请求超时，请检查网络连接'));
@@ -219,9 +193,6 @@ export class FundCli {
       // 显示当前配置
       if (options.show) {
         console.log(chalk.blue.bold('\n📋 当前配置信息'));
-        console.log(
-          `账户ID: ${currentConfig.accountId ? chalk.green('已配置') : chalk.red('未配置')}`,
-        );
         console.log(
           `Token: ${currentConfig.token ? chalk.green('已配置') : chalk.red('未配置')}`,
         );
@@ -253,34 +224,17 @@ export class FundCli {
       const newConfig = { ...currentConfig };
 
       // 命令行参数配置
-      if (options.id || options.token) {
-        if (options.id) {
-          newConfig.accountId = options.id;
-        }
-        if (options.token) {
-          newConfig.token = options.token;
-        }
+      if (options.token) {
+        newConfig.token = options.token;
       } else {
         // 交互式配置
-        console.log(chalk.blue.bold('\n⚙️  配置账户信息'));
-        if (currentConfig.accountId || currentConfig.token) {
+        console.log(chalk.blue.bold('\n⚙️  配置授权信息'));
+        if (currentConfig.token) {
           console.log(chalk.gray('(留空保持当前值)'));
         }
         console.log();
 
         const answers = await inquirer.prompt([
-          {
-            type: 'input',
-            name: 'accountId',
-            message: '请输入账户ID:',
-            default: currentConfig.accountId || undefined,
-            validate: (input) => {
-              if (!input.trim() && !currentConfig.accountId) {
-                return '账户ID不能为空';
-              }
-              return true;
-            },
-          },
           {
             type: 'input',
             name: 'token',
@@ -306,9 +260,6 @@ export class FundCli {
         ]);
 
         // 合并配置，只更新非空值
-        if (answers.accountId?.trim()) {
-          newConfig.accountId = answers.accountId.trim();
-        }
         if (answers.token?.trim()) {
           newConfig.token = answers.token.trim();
         }
