@@ -132,7 +132,7 @@ export class FundCli {
 
         const [funds, accountData] = await Promise.all([
           client.getSimpleFundInfo(),
-          client.getAccountCollect().catch(() => null),
+          client.getAccountCollect(),
         ]);
         spinner.stop();
 

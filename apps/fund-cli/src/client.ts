@@ -1,4 +1,9 @@
-import type { ApiConfig, SimpleFundInfo, AccountCollectData } from '@my-yjb/shared';
+import type {
+  AccountCollectData,
+  ApiConfig,
+  FundHoldResponse,
+  SimpleFundInfo,
+} from '@my-yjb/shared';
 import {
   API_CONFIG,
   API_ENDPOINTS,
@@ -41,13 +46,19 @@ export class CliFundClient {
   }
 
   async getFundHold() {
-    const response = await this.request('GET', API_ENDPOINTS.FUND.HOLD);
+    const response = await this.request<FundHoldResponse>(
+      'GET',
+      API_ENDPOINTS.FUND.HOLD,
+    );
     return response.data;
   }
 
-  async getAccountCollect(): Promise<AccountCollectData | null> {
-    const response = await this.request<AccountCollectData>('GET', API_ENDPOINTS.ACCOUNT.COLLECT);
-    return response.data || null;
+  async getAccountCollect() {
+    const response = await this.request<AccountCollectData>(
+      'GET',
+      API_ENDPOINTS.ACCOUNT.COLLECT,
+    );
+    return response.data;
   }
 
   async getSimpleFundInfo(): Promise<SimpleFundInfo[]> {
@@ -56,25 +67,13 @@ export class CliFundClient {
       return [];
     }
 
-    // 获取账户总收益数据
-    const accountData = await this.getAccountCollect();
-    const totalTodayIncome = accountData?.today_income || 0;
-
-    // 计算总持仓金额，用于按比例分配今日收益
-    const totalHoldValue = data.reduce((sum, item) => {
-      return sum + (parseFloat(item.nv_info?.gsz || '0') * item.hold_share);
-    }, 0);
-
     return data.map((item) => {
-      const currentValue = parseFloat(item.nv_info?.gsz || '0') * item.hold_share;
-      const holdCost = item.hold_cost * item.hold_share;
-      
-      // 计算该基金的今日收益占比（基于持仓市值）
-      let todayIncome = 0;
-      if (totalHoldValue > 0) {
-        const weight = currentValue / totalHoldValue;
-        todayIncome = totalTodayIncome * weight;
-      }
+      // 计算该基金的今日收益（基于单位净值变化和持仓份额）
+      const currentNav = parseFloat(item.nv_info?.gsz || '0');
+      const yesterdayNav =
+        parseFloat(item.nv_info?.gsz || '0') /
+        (1 + parseFloat(item.nv_info?.gszzl || '0') / 100);
+      const todayIncome = (currentNav - yesterdayNav) * item.hold_share;
 
       return {
         name: item.short_name || item.name || '未知基金',
