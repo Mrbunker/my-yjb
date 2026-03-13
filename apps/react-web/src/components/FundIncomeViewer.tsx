@@ -9,6 +9,7 @@ const FundIncomeViewer: React.FC = () => {
   const [fundData, setFundData] = useState<FundItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [visible, setVisible] = useState(false);
 
   const handleFetchData = async () => {
     if (!authorization) {
@@ -73,9 +74,13 @@ const FundIncomeViewer: React.FC = () => {
     return num >= 0 ? 'text-red-500' : 'text-green-500';
   };
 
+  const toggleVisibility = () => {
+    setVisible(!visible);
+  };
+
   return (
     <div className="max-w-4xl mx-auto p-6">
-      <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
+      <div className="bg-white rounded-lg p-6 mb-6">
         <h1 className="text-2xl font-bold text-gray-800 mb-6">
           基金收益查看器
         </h1>
@@ -121,8 +126,17 @@ const FundIncomeViewer: React.FC = () => {
       </div>
 
       {fundData.length > 0 && (
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">基金持仓信息</h2>
+        <div className="bg-white rounded-lg p-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-bold text-gray-800">基金持仓信息</h2>
+            <button
+              type="button"
+              onClick={toggleVisibility}
+              className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded text-gray-600 transition-colors"
+            >
+              {visible ? '隐藏金额' : '显示金额'}
+            </button>
+          </div>
 
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
@@ -132,10 +146,10 @@ const FundIncomeViewer: React.FC = () => {
                     基金名称
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    持仓收益
+                    关联板块
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    今日涨跌
+                    持仓收益
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     持仓金额
@@ -157,21 +171,21 @@ const FundIncomeViewer: React.FC = () => {
                       </div>
                     </td>
                     <td
-                      className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${getIncomeColor(
-                        fund.hold_earn,
+                      className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${getPercentageColor(
+                        fund.nv_info?.vgszzl || '0',
                       )}`}
                     >
-                      {formatCurrency(fund.hold_earn)}
+                      {parseFloat(fund.nv_info?.vgszzl || '0').toFixed(2)}%
                     </td>
                     <td
-                      className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${getPercentageColor(
-                        fund.nv_info?.zsgzzl || '0',
-                      )}`}
+                      className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${
+                        visible ? getIncomeColor(fund.hold_earn) : 'text-gray-900'
+                      }`}
                     >
-                      {parseFloat(fund.nv_info?.zsgzzl || '0').toFixed(2)}%
+                      {visible ? formatCurrency(fund.hold_earn) : '****'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {formatCurrency(fund.money)}
+                      {visible ? formatCurrency(fund.money) : '****'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {formatNumber(
