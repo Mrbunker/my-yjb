@@ -10,6 +10,9 @@ const FundIncomeViewer: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
+  const [colorMode, setColorMode] = useState<'redUp' | 'greenUp'>(
+    (localStorage.getItem('colorMode') as 'redUp' | 'greenUp') || 'redUp',
+  );
 
   const handleFetchData = async () => {
     if (!authorization) {
@@ -66,16 +69,30 @@ const FundIncomeViewer: React.FC = () => {
   };
 
   const getIncomeColor = (value: number) => {
-    return value >= 0 ? 'text-red-500' : 'text-green-500';
+    if (colorMode === 'redUp') {
+      return value >= 0 ? 'text-red-500' : 'text-green-500';
+    } else {
+      return value >= 0 ? 'text-green-500' : 'text-red-500';
+    }
   };
 
   const getPercentageColor = (value: string) => {
     const num = parseFloat(value);
-    return num >= 0 ? 'text-red-500' : 'text-green-500';
+    if (colorMode === 'redUp') {
+      return num >= 0 ? 'text-red-500' : 'text-green-500';
+    } else {
+      return num >= 0 ? 'text-green-500' : 'text-red-500';
+    }
   };
 
   const toggleVisibility = () => {
     setVisible(!visible);
+  };
+
+  const toggleColorMode = () => {
+    const newMode = colorMode === 'redUp' ? 'greenUp' : 'redUp';
+    setColorMode(newMode);
+    localStorage.setItem('colorMode', newMode);
   };
 
   return (
@@ -129,13 +146,22 @@ const FundIncomeViewer: React.FC = () => {
         <div className="bg-white rounded-lg p-6">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-bold text-gray-800">基金持仓信息</h2>
-            <button
-              type="button"
-              onClick={toggleVisibility}
-              className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded text-gray-600 transition-colors"
-            >
-              {visible ? '隐藏金额' : '显示金额'}
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={toggleColorMode}
+                className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded text-gray-600 transition-colors"
+              >
+                {colorMode === 'redUp' ? '红涨绿跌' : '绿涨红跌'}
+              </button>
+              <button
+                type="button"
+                onClick={toggleVisibility}
+                className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded text-gray-600 transition-colors"
+              >
+                {visible ? '隐藏金额' : '显示金额'}
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -179,7 +205,9 @@ const FundIncomeViewer: React.FC = () => {
                     </td>
                     <td
                       className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${
-                        visible ? getIncomeColor(fund.hold_earn) : 'text-gray-900'
+                        visible
+                          ? getIncomeColor(fund.hold_earn)
+                          : 'text-gray-900'
                       }`}
                     >
                       {visible ? formatCurrency(fund.hold_earn) : '****'}
